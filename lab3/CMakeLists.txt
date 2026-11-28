@@ -23,10 +23,12 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-install(PROGRAMS nodes/
-	DESTINATION lib/$(PROJECT_NAME))
+install(PROGRAMS nodes/client.py
+		 nodes/explorer.py
+	DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY launch 
+install(DIRECTORY launch
+       		  maps	
 	DESTINATION share/${PROJECT_NAME}/)
 
 ament_package()
