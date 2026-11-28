@@ -1,0 +1,11 @@
+<launch>
+
+  
+  <include file="$(find-pkg-share very_simple_robot_simulator)/launch/run_all.xml" />
+  <node pkg="lab3" exec="sensor_model.py" name="sensor_model" output="screen">
+    <param name="sigma" value="0.1" />
+    <param name="n_rayos" value="15" />
+    <param name="theta" value="0.0" />
+  </node>
+
+</launch>
