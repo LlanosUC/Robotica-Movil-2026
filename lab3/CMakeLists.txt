@@ -11,6 +11,24 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
+# Scripts de Python (nodos y módulos)
+install(PROGRAMS
+  nodes/mapa.py
+  nodes/sensor_model.py
+  nodes/client.py
+  nodes/explorer.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}/
+)
+
+# Carpeta con el mapa (para encontrarlo después desde los launch)
+install(DIRECTORY maps
+  DESTINATION share/${PROJECT_NAME}/
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
@@ -22,13 +40,5 @@ if(BUILD_TESTING)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
 endif()
-
-install(PROGRAMS nodes/client.py
-		 nodes/explorer.py
-	DESTINATION lib/${PROJECT_NAME})
-
-install(DIRECTORY launch
-       		  maps	
-	DESTINATION share/${PROJECT_NAME}/)
 
 ament_package()
