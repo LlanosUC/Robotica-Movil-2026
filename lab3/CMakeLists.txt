@@ -17,6 +17,7 @@ install(PROGRAMS
   nodes/sensor_model.py
   nodes/client.py
   nodes/explorer.py
+  nodes/localizer.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
