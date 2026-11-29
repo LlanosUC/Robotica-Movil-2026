@@ -9,7 +9,8 @@ from ament_index_python.packages import get_package_share_directory
 from mapa import Mapa
 from sensor_model import ModeloSensor
 from geometry_msgs.msg import Pose, PoseArray
-from tf_transformations import quaternion_from_euler
+from tf_transformations import quaternion_from_euler, euler_from_quaternion
+
 class Localizer(Node):
     
     def __init__(self):
@@ -36,6 +37,8 @@ class Localizer(Node):
             '/particles',
             10
         )
+                
+        self.create_subscription(Pose, '/displacement', self.displacement_cb, 10)
 
         self.init_particles()
 
@@ -80,6 +83,28 @@ class Localizer(Node):
             msg.poses.append(pose)
 
         self.particles_pub.publish(msg)
+  
+    def displacement_cb(self, msg):
+
+        d = msg.position.x
+        _, _, dtheta = euler_from_quaternion((msg.orientation.x, msg.orientation.y,
+                                              msg.orientation.z, msg.orientation.w))
+
+ 
+        sigma_d = 0.1 * abs(d) + 0.01                      
+        sigma_th = 0.1 * abs(dtheta) + np.deg2rad(2.0)     
+        d_ruido = d + np.random.normal(0, sigma_d, self.M)
+        dth_ruido = dtheta + np.random.normal(0, sigma_th, self.M)
+
+ 
+        theta = self.particles[:, 2]
+        self.particles[:, 0] += d_ruido * np.cos(theta)
+        self.particles[:, 1] += d_ruido * np.sin(theta)
+        nuevo = theta + dth_ruido
+        self.particles[:, 2] = np.arctan2(np.sin(nuevo), np.cos(nuevo))  
+
+        self.get_logger().info(f'Movimiento: d = {d:.3f} m, giro = {np.degrees(dtheta):.1f}°')
+        self.publish_particles()
 def main( args = None ):
 
     rclpy.init( args = args )
