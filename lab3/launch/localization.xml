@@ -1,0 +1,6 @@
+<launch>
+
+	<node pkg="lab3" exec="explorer.py"/>
+	<node pkg="lab3" exec="localizer.py"/>
+
+</launch>

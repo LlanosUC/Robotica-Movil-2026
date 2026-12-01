@@ -31,7 +31,7 @@ class Explorer(Node):
             self.lidar_cb,
             1 )
 
-        self.timer_sub = self.create_subscription(
+        self.explore_sub = self.create_subscription(
             Empty, 
             '/explore', 
             self.explore_cb,
@@ -45,7 +45,7 @@ class Explorer(Node):
         self.moving = False
 
         self.v = 0.2
-        self.w = 0.2
+        self.w = 1.0
 
         self.linear_time = 0.2 / self.v
         self.angular_time = np.deg2rad(28.5) / self.w
@@ -55,12 +55,12 @@ class Explorer(Node):
         self.duration = 0.0
 
         self.sentido = None
+        self.ultimo_sentido = random.choice([-1,1])
         
 
     def lidar_cb(self, msg):
-        # [x: if x in msg.ranges[62:118] > 0.1]
         self.obstacle = sum(1 for x in msg.ranges[62:118] 
-                            if msg.range_min < x < 0.35) >= 2
+                            if msg.range_min < x < 0.35) >= 1
 
         self.derecha = sum(
         1 for x in msg.ranges[62:90]
@@ -81,13 +81,13 @@ class Explorer(Node):
         self.speed = Twist()
 
         if not self.obstacle:
-            self.sentido = None
-            if random.random() < 0.80:
+            if self.sentido is not None or random.random() < 0.85:
                 self.speed.linear.x = self.v
                 self.duration = self.linear_time
 
             else:
-                self.speed.angular.z = self.w * random.choice([-1,1])
+                self.ultimo_sentido = random.choice([-1,1])
+                self.speed.angular.z = self.w * self.ultimo_sentido
                 self.duration = self.angular_time
 
         else:
@@ -95,14 +95,12 @@ class Explorer(Node):
             if self.sentido is None:
                 if self.izquierda > self.derecha:
                     self.sentido = -1
-                    print("giro a la derecha")
                 elif self.izquierda < self.derecha:
                     self.sentido = 1
-                    print("giro a la izquierda")
                 else:
-                    self.sentido = random.choice([-1,1])
-                    print("random")
+                    self.sentido = self.ultimo_sentido
 
+            self.ultimo_sentido = self.sentido
             self.speed.angular.z = self.w * self.sentido
             self.duration = self.angular_time
 
@@ -124,8 +122,12 @@ class Explorer(Node):
 
         if elapsed_time >= self.duration or (
             self.speed.linear.x > 0 and self.obstacle):
+
             self.cmd_pub.publish(Twist())
             self.moving = False
+            if self.speed.linear.x > 0:
+                if elapsed_time >= self.duration and not self.obstacle:
+                    self.sentido = None
             self.publish_displacement(elapsed_time)
         else:
             self.cmd_pub.publish(self.speed)

@@ -42,10 +42,6 @@ class Client(Node):
                                         msg.orientation.z,
                                         msg.orientation.w))
 
-        self.get_logger().info(f'Desplazamiento lineal de: {msg.position.x}')
-        self.get_logger().info(f'Desplazamiento angular de: {np.rad2deg(yaw)}')
-        print()
-
         self.empty_pub.publish(self.msg)
 
 def main( args = None ):
